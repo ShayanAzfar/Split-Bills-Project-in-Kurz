@@ -1,0 +1,4 @@
+# Database models and split calculations for kurz Split-Bill
+
+model user:
+    name: text
