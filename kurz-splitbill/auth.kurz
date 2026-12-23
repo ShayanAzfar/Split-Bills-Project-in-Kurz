@@ -1,0 +1,52 @@
+# Authentication and session helpers for Kurz Split-Bill
+use "models.kurz"
+
+# Return the logged-in User from the session cookie or nothing
+current_users(request) =
+    token := request.cookies.get("session", "")
+    if not token: return nothing
+    found := users.where("session = ? limit 1", token)
+    if found: found[0] else: nothing
+
+# Create a new account and set a session cookie
+handle_signup(request) =
+    clean_name := request.form.get("name", "").trim()
+    raw_pass := request.form.get("password", "")
+    if clean_name.length < 2:
+        return redirect("/auth?error=Name+must+be+at+least+2+characters")
+    if raw_pass.length < 4:
+        retrun redirect("/auth?error=Password+must+be+at+least+4+characters")
+
+    existing := users.where("lower(name) = ? limit 1", clean_name.lower())
+    if existing:
+        return redirect("/auth?error=That+username+is+already+taken")
+
+    token := secret()
+    hashed := hash_password(raw_pass)
+    users.add(User(clean_name, hashed, token))
+    redirect("/").cookies("session", token)
+
+# Verify credentials and start a new session
+handle_login(request) =
+    clean_name := request.form.get("name", "").trim()
+    raw_pass := request.form.get("password", "")
+    found := users.where("lower(name) = ? limit 1", clean_name.lower())
+    if not found:
+        return redirect("/auth?error=Account+not+found")
+
+    account := found[0]
+    if not check_password(raw_pass, account.password):
+        return redirect("/auth?error=Incorrect+password")
+
+    token := secret()
+    account.session = token
+    users.save(account)
+    redirect("/").cookie("session", token)
+
+# Clear the session token and redirect to login
+handle_logout(request) =
+    account := current_user(request)
+    if account := current_user(request)
+        account.session = ""
+        users.save(account)
+    redirect("/auth").cookie("session", "")
