@@ -1,16 +1,16 @@
-# Styles HTML views for Kurz Split-Bill
-uses "models.kurz"
+# Styled HTML views for Kurz Split-Bill
+use "models.kurz"
 
 layout_shell(title: text, body_html: text) =
     page("<!DOCTYPE html>
-    <html lang=\"en\">
-    <head>
-    <meta charset=\"UTF-8\" />
-    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />
-    <title>{escape_html(title)} - Kurz Split-Bill</title>
-    <style>
+<html lang=\"en\">
+<head>
+  <meta charset=\"UTF-8\" />
+  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />
+  <title>{escape_html(title)} - Kurz Split-Bill</title>
+  <style>
     * \{ box-sizing: border-box; margin: 0; padding: 0; \}
-    body \{ font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.5; padding: 24px;}
+    body \{ font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.5; padding: 24px; \}
     .wrap \{ max-width: 960px; margin: 0 auto; \}
     header \{ display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid #334155; margin-bottom: 24px; \}
     header h1 \{ font-size: 24px; color: #38bdf8; \}
@@ -38,18 +38,18 @@ layout_shell(title: text, body_html: text) =
     th \{ color: #94a3b8; font-weight: 600; \}
     .settled \{ opacity: 0.55; text-decoration: line-through; \}
   </style>
-  </head>
-  <body>
+</head>
+<body>
   <div class=\"wrap\">
-  {body_html}
+    {body_html}
   </div>
-  </body>
-  </html>")
+</body>
+</html>")
 
-  auth-page(error_msg: text) =
-    err_box := if error_msg: "<div class=\"alert\">{escape_html{(error_msg)}</div>" else: ""
-    body := "<header><h1>Kurz Split-Bill</h1><span class=\"badge">Built in Kurz</span></header>
-{err-box}
+auth_page(error_msg: text) =
+    err_box := if error_msg: "<div class=\"alert\">{escape_html(error_msg)}</div>" else: ""
+    body := "<header><h1>Kurz Split-Bill</h1><span class=\"badge\">Built in Kurz</span></header>
+{err_box}
 <div class=\"grid\">
   <div class=\"card\">
     <h2>Log In</h2>
