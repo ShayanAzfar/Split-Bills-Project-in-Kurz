@@ -1,8 +1,8 @@
 # Authentication and session helpers for Kurz Split-Bill
 use "models.kurz"
 
-# Return the logged-in User from the session cookie or nothing
-current_users(request) =
+# Return the logged-in User from the session cookie, or nothing
+current_user(request) =
     token := request.cookies.get("session", "")
     if not token: return nothing
     found := users.where("session = ? limit 1", token)
@@ -15,7 +15,7 @@ handle_signup(request) =
     if clean_name.length < 2:
         return redirect("/auth?error=Name+must+be+at+least+2+characters")
     if raw_pass.length < 4:
-        retrun redirect("/auth?error=Password+must+be+at+least+4+characters")
+        return redirect("/auth?error=Password+must+be+at+least+4+characters")
 
     existing := users.where("lower(name) = ? limit 1", clean_name.lower())
     if existing:
@@ -24,7 +24,7 @@ handle_signup(request) =
     token := secret()
     hashed := hash_password(raw_pass)
     users.add(User(clean_name, hashed, token))
-    redirect("/").cookies("session", token)
+    redirect("/").cookie("session", token)
 
 # Verify credentials and start a new session
 handle_login(request) =
@@ -46,7 +46,7 @@ handle_login(request) =
 # Clear the session token and redirect to login
 handle_logout(request) =
     account := current_user(request)
-    if account := current_user(request)
+    if account:
         account.session = ""
         users.save(account)
     redirect("/auth").cookie("session", "")
