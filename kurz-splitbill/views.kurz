@@ -1,0 +1,160 @@
+# Styles HTML views for Kurz Split-Bill
+uses "models.kurz"
+
+layout_shell(title: text, body_html: text) =
+    page("<!DOCTYPE html>
+    <html lang=\"en\">
+    <head>
+    <meta charset=\"UTF-8\" />
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />
+    <title>{escape_html(title)} - Kurz Split-Bill</title>
+    <style>
+    * \{ box-sizing: border-box; margin: 0; padding: 0; \}
+    body \{ font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.5; padding: 24px;}
+    .wrap \{ max-width: 960px; margin: 0 auto; \}
+    header \{ display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid #334155; margin-bottom: 24px; \}
+    header h1 \{ font-size: 24px; color: #38bdf8; \}
+    .badge \{ background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: #cbd5e1; \}
+    .grid \{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 24px; \}
+    .card \{ background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; \}
+    .card h2 \{ font-size: 17px; margin-bottom: 14px; color: #e2e8f0; \}
+    label \{ display: block; font-size: 13px; color: #94a3b8; margin-bottom: 4px; \}
+    input \{ width: 100%; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; \}
+    button, .btn \{ display: inline-block; background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; \}
+    button:hover, .btn:hover \{ background: #0369a1; \}
+    .btn-sm \{ padding: 6px 10px; font-size: 12px; \}
+    .btn-green \{ background: #059669; \}
+    .btn-red \{ background: #dc2626; \}
+    .btn-ghost \{ background: #334155; \}
+    .alert \{ background: rgba(220, 38, 38, 0.2); border: 1px solid #ef4444; color: #fecaca; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; \}
+    .bal-row \{ display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 14px; \}
+    .pos \{ color: #34d399; font-weight: 700; \}
+    .neg \{ color: #f87171; font-weight: 700; \}
+    .tabs \{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; \}
+    .tab \{ padding: 6px 12px; border-radius: 999px; background: #1e293b; color: #cbd5e1; text-decoration: none; font-size: 13px; border: 1px solid #334155; \}
+    .tab.active \{ background: #0284c7; color: #fff; border-color: #0284c7; \}
+    table \{ width: 100%; border-collapse: collapse; font-size: 14px; \}
+    th, td \{ text-align: left; padding: 10px 8px; border-bottom: 1px solid #334155; \}
+    th \{ color: #94a3b8; font-weight: 600; \}
+    .settled \{ opacity: 0.55; text-decoration: line-through; \}
+  </style>
+  </head>
+  <body>
+  <div class=\"wrap\">
+  {body_html}
+  </div>
+  </body>
+  </html>")
+
+  auth-page(error_msg: text) =
+    err_box := if error_msg: "<div class=\"alert\">{escape_html{(error_msg)}</div>" else: ""
+    body := "<header><h1>Kurz Split-Bill</h1><span class=\"badge">Built in Kurz</span></header>
+{err-box}
+<div class=\"grid\">
+  <div class=\"card\">
+    <h2>Log In</h2>
+    <form method=\"POST\" action=\"/login\">
+      <label>Username</label>
+      <input type=\"text\" name=\"name\" placeholder=\"e.g. Shayan\" required />
+      <label>Password</label>
+      <input type=\"password\" name=\"password\" placeholder=\"Your password\" required />
+      <button type=\"submit\">Log In</button>
+    </form>
+  </div>
+  <div class=\"card\">
+    <h2>Create Account</h2>
+    <form method=\"POST\" action=\"/signup\">
+      <label>Choose Username</label>
+      <input type=\"text\" name=\"name\" placeholder=\"e.g. Abdullah\" required />
+      <label>Choose Password (4+ chars)</label>
+      <input type=\"password\" name=\"password\" placeholder=\"Create password\" required />
+      <button type=\"submit\" class=\"btn-green\">Sign Up</button>
+    </form>
+  </div>
+</div>"
+    layout_shell("Sign In", body)
+
+dashboard_page(account: User, items: [Expense], groups: [text], active_group: text, error_msg: text) =
+    err_box := if error_msg: "<div class=\"alert\">{escape_html(error_msg)}</div>" else: ""
+    balances := calculate_balances(items)
+
+    # Build net balance rows
+    bal_html := ""
+    for person, net in balances:
+        cls := if net >= 0: "pos" else: "neg"
+        label := if net >= 0: "+{net:.2f} (owed)" else: "{net:.2f} (owes)"
+        bal_html += "<div class=\"bal-row\"><span>{escape_html(person)}</span><span class=\"{cls}\">{label}</span></div>"
+    if not bal_html:
+        bal_html = "<p style=\"color:#94a3b8;font-size:14px;\">No active unsettled balances.</p>"
+
+    # Build group filter tabs
+    all_cls := if active_group == "": "tab active" else: "tab"
+    tabs_html := "<a class=\"{all_cls}\" href=\"/\">All Groups</a>"
+    for g in groups:
+        g_cls := if active_group == g: "tab active" else: "tab"
+        tabs_html += "<a class=\"{g_cls}\" href=\"/?group={escape_html(g)}\">{escape_html(g)}</a>"
+
+    # Build expense table rows
+    rows_html := ""
+    for item in items:
+        row_cls := if item.settled: "settled" else: ""
+        status_btn := if item.settled:
+            "<span class=\"badge\">Settled</span>"
+        else:
+            "<form method=\"POST\" action=\"/expenses/{item.id}/settle\" style=\"display:inline;\"><button class=\"btn btn-sm btn-green\" type=\"submit\">Settle</button></form>"
+        rows_html += "<tr class=\"{row_cls}\">
+          <td>{escape_html(item.group_name)}</td>
+          <td>{escape_html(item.title)}</td>
+          <td>{item.amount:.2f}</td>
+          <td>{escape_html(item.paid_by)}</td>
+          <td>{escape_html(item.members)}</td>
+          <td>
+            {status_btn}
+            <form method=\"POST\" action=\"/expenses/{item.id}/delete\" style=\"display:inline;\"><button class=\"btn btn-sm btn-red\" type=\"submit\">Delete</button></form>
+          </td>
+        </tr>"
+    if not rows_html:
+        rows_html = "<tr><td colspan=\"6\" style=\"color:#94a3b8;text-align:center;padding:20px;\">No expenses yet. Add your first shared bill above!</td></tr>"
+
+    default_group := if active_group: escape_html(active_group) else: "Trip"
+    body := "<header>
+  <h1>Kurz Split-Bill</h1>
+  <div style=\"display:flex;gap:10px;align-items:center;\">
+    <span class=\"badge\">Signed in as {escape_html(account.name)}</span>
+    <form method=\"POST\" action=\"/logout\"><button type=\"submit\" class=\"btn-ghost btn-sm\">Log Out</button></form>
+  </div>
+</header>
+{err_box}
+<div class=\"grid\">
+  <div class=\"card\">
+    <h2>Add Shared Expense</h2>
+    <form method=\"POST\" action=\"/expenses\">
+      <label>Group Name</label>
+      <input type=\"text\" name=\"group_name\" value=\"{default_group}\" required />
+      <label>Expense Title</label>
+      <input type=\"text\" name=\"title\" placeholder=\"e.g. Dinner, Taxi, Snacks\" required />
+      <label>Total Amount</label>
+      <input type=\"number\" step=\"0.01\" min=\"0.01\" name=\"amount\" placeholder=\"e.g. 1200\" required />
+      <label>Paid By</label>
+      <input type=\"text\" name=\"paid_by\" value=\"{escape_html(account.name)}\" required />
+      <label>Split Between (comma-separated names)</label>
+      <input type=\"text\" name=\"members\" value=\"{escape_html(account.name)}, Abdullah\" required />
+      <button type=\"submit\">Add Expense</button>
+    </form>
+  </div>
+  <div class=\"card\">
+    <h2>Net Balances</h2>
+    {bal_html}
+  </div>
+</div>
+<div class=\"card\">
+  <h2>Expenses</h2>
+  <div class=\"tabs\">{tabs_html}</div>
+  <table>
+    <thead>
+      <tr><th>Group</th><th>Title</th><th>Amount</th><th>Paid By</th><th>Split With</th><th>Actions</th></tr>
+    </thead>
+    <tbody>{rows_html}</tbody>
+  </table>
+</div>"
+    layout_shell("Dashboard", body)
