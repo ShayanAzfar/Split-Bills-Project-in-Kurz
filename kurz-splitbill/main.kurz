@@ -3,6 +3,8 @@ use "models.kurz"
 use "auth.kurz"
 use "views.kurz"
 use "budgets.kurz"
+use "receipts.kurz"
+use "analytics.kurz"
 
 # Collect unique group names for filter tabs
 unique_groups(all_items: [Expense]) =
@@ -46,6 +48,12 @@ create_expense(request) =
     members := request.form.get("members", "").trim()
     raw_amount := request.form.get("amount", "0").trim()
     amount := try: float(raw_amount) catch: 0.0
+    raw_tax := request.form.get("tax_pct", "0").trim()
+    raw_tip := request.form.get("tip_pct", "0").trim()
+    tax_pct := try: float(raw_tax) catch: 0.0
+    tip_pct := try: float(raw_tip) catch: 0.0
+    people_list := parse_members(members)
+    bill := calculate_restaurant_bill(amount, tax_pct, tip_pct, people_list.length)
 
     if not group_name or not title or not paid_by:
         return redirect("/?error=Please+fill+in+all+expense+fields")
@@ -55,7 +63,7 @@ create_expense(request) =
         return redirect("/?error=Add+at+least+one+person+to+split+with")
 
     stamp := today().date()
-    expenses.add(Expense(group_name, title, amount, paid_by, members, false, stamp))
+    expenses.add(Expense(group_name, title, bill.grand_total, paid_by, members, false, stamp))
     redirect("/")
 
 # Mark an expense as settled
@@ -98,6 +106,24 @@ save_budget(request) =
         budgets.add(Budget(account.name, g_name, lim))
     redirect("/")
 
+export_csv(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    csv_text := expenses_to_csv(expenses.all())
+    Response(200, csv_text, {
+        "Content-Type" = "text/csv; charset=utf-8",
+        "Content-Disposition" = "attachment; filename=\"splitbill-report.csv\""
+    })
+
+show_analytics(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    analytics_page(account, expenses.all())
+
+users.unique("name")
+users.index("session")
+budgets.index("owner_name")
+
 serve(8000, {
     "GET /" = show_dashboard
     "GET /auth" = show_auth
@@ -109,4 +135,6 @@ serve(8000, {
     "POST /expenses/:id/delete" = delete_expense
     "GET /api/balances" = api_balances
     "POST /budgets" = save_budget
+    "GET /export/csv" = export_csv
+    "GET /analytics" = show_analytics
 })

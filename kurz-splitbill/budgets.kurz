@@ -7,7 +7,7 @@ model Budget:
     limit_amount: float
     check(limit_amount > 0, "Budget limit must be greater than zero")
 
-budgets := table("splitbill.db", Budget)
+budgets :: table("splitbill.db", Budget)
 budgets.index("owner_name")
 
 # Calculate total spent in a specific group (including settled and unsettled)

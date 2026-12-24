@@ -15,11 +15,11 @@ model Expense:
     created_at: text
     check(amount > 0, "Amount must be greater than zero")
 
-users := table("splitbill.db", User)
+users :: table("splitbill.db", User)
 users.unique("name")
 users.index("session")
 
-expenses := table("splitbill.db", Expense)
+expenses :: table("splitbill.db", Expense)
 
 # Clean comma-seperated members name into a list
 parse_members(raw: text) =
