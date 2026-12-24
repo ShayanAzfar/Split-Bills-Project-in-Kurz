@@ -2,6 +2,7 @@
 use "models.kurz"
 use "auth.kurz"
 use "views.kurz"
+use "budgets.kurz"
 
 # Collect unique group names for filter tabs
 unique_groups(all_items: [Expense]) =
@@ -79,6 +80,24 @@ delete_expense(request) =
 api_balances(request) =
     calculate_balances(expenses.all())
 
+save_budget(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    g_name := request.form.get("group_name", "").trim()
+    raw_lim := request.form.get("limit_amount", "0").trim()
+    lim := try: float(raw_lim) catch: 0.0
+    if not g_name or lim <= 0:
+        return redirect("/?error=Enter+a+valid+group+name+and+budget+limit")
+
+    existing := budgets.where("owner_name = ? and lower(group_name) = ? limit 1", account.name, g_name.lower())
+    if existing:
+        b := existing[0]
+        b.limit_amount = lim
+        budgets.save(b)
+    else:
+        budgets.add(Budget(account.name, g_name, lim))
+    redirect("/")
+
 serve(8000, {
     "GET /" = show_dashboard
     "GET /auth" = show_auth
@@ -89,4 +108,5 @@ serve(8000, {
     "POST /expenses/:id/settle" = settle_expense
     "POST /expenses/:id/delete" = delete_expense
     "GET /api/balances" = api_balances
+    "POST /budgets" = save_budget
 })

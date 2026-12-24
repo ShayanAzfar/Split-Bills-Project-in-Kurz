@@ -1,5 +1,7 @@
 # Styled HTML views for Kurz Split-Bill
 use "models.kurz"
+use "settlements.kurz"
+use "budgets.kurz"
 
 layout_shell(title: text, body_html: text) =
     page("<!DOCTYPE html>
@@ -30,6 +32,11 @@ layout_shell(title: text, body_html: text) =
     .bal-row \{ display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 14px; \}
     .pos \{ color: #34d399; font-weight: 700; \}
     .neg \{ color: #f87171; font-weight: 700; \}
+    .warn \{ color: #fbbf24; font-weight: 700; \}
+    .bar-bg \{ width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 6px 0 12px; \}
+    .bar-fill \{ height: 100%; background: #38bdf8; border-radius: 999px; \}
+    .bar-fill.over \{ background: #ef4444; \}
+    .bar-fill.near \{ background: #f59e0b; \}
     .tabs \{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; \}
     .tab \{ padding: 6px 12px; border-radius: 999px; background: #1e293b; color: #cbd5e1; text-decoration: none; font-size: 13px; border: 1px solid #334155; \}
     .tab.active \{ background: #0284c7; color: #fff; border-color: #0284c7; \}
@@ -87,6 +94,34 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
     if not bal_html:
         bal_html = "<p style=\"color:#94a3b8;font-size:14px;\">No active unsettled balances.</p>"
 
+    # Build suggested transfer rows
+    steps := simplify_debts(items)
+    pay_html := ""
+    for t in steps:
+        pay_html += "<div class=\"bal-row\"><span>{escape_html(t.from_user)} &rarr; {escape_html(t.to_user)}</span><span class=\"pos\">{t.amount:.2f}</span></div>"
+    if not pay_html:
+        pay_html = "<p style=\"color:#94a3b8;font-size:13px;\">Everyone is settled up!</p>"
+
+    # Build group budget progress bars
+    all_expenses := expenses.all()
+    user_budgets := budgets.where("owner_name = ?", account.name)
+    budget_html := ""
+    for b in user_budgets:
+        spent := group_spent(all_expenses, b.group_name)
+        pct := budget_percent(spent, b.limit_amount)
+        status := budget_status(spent, b.limit_amount)
+        fill_cls := if status == "OVER BUDGET": "bar-fill over" elif status == "NEAR LIMIT": "bar-fill near" else: "bar-fill"
+        status_cls := if status == "OVER BUDGET": "neg" elif status == "NEAR LIMIT": "warn" else: "pos"
+        budget_html += "<div style=\"margin-bottom:10px;\">
+          <div style=\"display:flex;justify-content:space-between;font-size:13px;\">
+            <span><strong>{escape_html(b.group_name)}</strong> ({spent:.0f} / {b.limit_amount:.0f})</span>
+            <span class=\"{status_cls}\">{status}</span>
+          </div>
+          <div class=\"bar-bg\"><div class=\"{fill_cls}\" style=\"width:{pct}%;\"></div></div>
+        </div>"
+    if not budget_html:
+        budget_html = "<p style=\"color:#94a3b8;font-size:13px;\">No budget caps set yet. Add a limit for Restaurant or Trip above!</p>"
+
     # Build group filter tabs
     all_cls := if active_group == "": "tab active" else: "tab"
     tabs_html := "<a class=\"{all_cls}\" href=\"/\">All Groups</a>"
@@ -116,7 +151,7 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
     if not rows_html:
         rows_html = "<tr><td colspan=\"6\" style=\"color:#94a3b8;text-align:center;padding:20px;\">No expenses yet. Add your first shared bill above!</td></tr>"
 
-    default_group := if active_group: escape_html(active_group) else: "Trip"
+    default_group := if active_group: escape_html(active_group) else: "Restaurant"
     body := "<header>
   <h1>Kurz Split-Bill</h1>
   <div style=\"display:flex;gap:10px;align-items:center;\">
@@ -129,10 +164,10 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
   <div class=\"card\">
     <h2>Add Shared Expense</h2>
     <form method=\"POST\" action=\"/expenses\">
-      <label>Group Name</label>
+      <label>Group / Category Name</label>
       <input type=\"text\" name=\"group_name\" value=\"{default_group}\" required />
       <label>Expense Title</label>
-      <input type=\"text\" name=\"title\" placeholder=\"e.g. Dinner, Taxi, Snacks\" required />
+      <input type=\"text\" name=\"title\" placeholder=\"e.g. Biryani Dinner, Coffee, Taxi\" required />
       <label>Total Amount</label>
       <input type=\"number\" step=\"0.01\" min=\"0.01\" name=\"amount\" placeholder=\"e.g. 1200\" required />
       <label>Paid By</label>
@@ -145,6 +180,19 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
   <div class=\"card\">
     <h2>Net Balances</h2>
     {bal_html}
+    <h2 style=\"margin-top:18px;\">Suggested Transfers</h2>
+    {pay_html}
+  </div>
+  <div class=\"card\">
+    <h2>Group Budgets</h2>
+    <form method=\"POST\" action=\"/budgets\">
+      <label>Group / Category</label>
+      <input type=\"text\" name=\"group_name\" placeholder=\"e.g. Restaurant\" required />
+      <label>Spending Limit</label>
+      <input type=\"number\" step=\"1\" min=\"1\" name=\"limit_amount\" placeholder=\"e.g. 5000\" required />
+      <button type=\"submit\" class=\"btn-green\">Save Budget Limit</button>
+    </form>
+    <div style=\"margin-top:14px;\">{budget_html}</div>
   </div>
 </div>
 <div class=\"card\">
