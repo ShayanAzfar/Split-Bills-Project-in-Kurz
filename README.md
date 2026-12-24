@@ -15,6 +15,7 @@ Kurz Split-Bill helps friends and groups split restaurant bills, track shared ou
 * **Spending Analytics & CSV Export:** Dedicated `/analytics` dashboard showing total spending, average bill size, top payers, and category breakdowns, plus one-click CSV report downloads (`/export/csv`) and a JSON balances API (`/api/balances`).
 * **Authentication & Light/Dark Mode:** Secure signup/login using `hash_password` and HTTP-only session cookies, plus a persistent Light/Dark theme toggle stored via cookies.
 * **Built-In Unit Tests:** Includes `kurz test` suites across `models.kurz`, `settlements.kurz`, `budgets.kurz`, `receipts.kurz`, `analytics.kurz`, and `templates.kurz`.
+* **Polished UI Animations & Responsive layout:** Features staggered card enterance animations, button micro-interactions, hover row highlights, and a unified footer accross all pages.
 
 ### Project Structure:
 
@@ -30,7 +31,7 @@ Kurz Split-Bill helps friends and groups split restaurant bills, track shared ou
 
 ### Technologies:
 
-Kurz, SQLite, HTML, CSS, VS Code
+Kurz Language, SQLite, HTML, CSS, Git, VS Code, Kairos and Hackatime for time tracking for code
 
 ### How to run the project:
 
@@ -56,7 +57,16 @@ Dashboard (Dark Mode):
 
 ![Dashboard Dark Mode](lightmode.png)
 
-Dashboard (Light Mode) & Analytics:
+Dashboard (Light Mode):
 
 ![Dashboard Light Mode](darkmode.png)
+
+Analytics:
+
 ![Analytics](analytics.png)
+
+Log In & Create Account:
+
+![Login and Create Account](login-createaccount.png)
+
+
