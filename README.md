@@ -1,10 +1,10 @@
 # Kurz Split-Bill
 
-Made a full-stack restaurant bill-splitter, group expense tracker, and personal budget manager built entirely in [Kurz](https://github.com/TheAbdullahSaleem/kurz) a compiled, readable programming language created by [Jolly Mewton](https://hackclub.enterprise.slack.com/team/U0BNBETF1D2).
+Made a full-stack restaurant bill-splitter, group expense tracker, and personal budget manager built entirely in [Kurz](https://github.com/TheAbdullahSaleem/kurz) a compiled, readable programming language created by [Jolly Mewton aka TheAbdullahSaleem](https://hackclub.enterprise.slack.com/team/U0BNBETF1D2).
 
 ### Description:
 
-Kurz Split-Bill helps friends and groups split restaurant bills, track shared outings, and manage category spending limits without messy spreadsheets. Users can create accounts with hashed passwords and session cookies, log shared bills with automatic restaurant tax and tip calculations, view simplified "who pays whom" transfer instructions, set spending caps with visual progress bars, save recurring restaurant presets, toggle between Light and Dark Mode, view spending analytics, and export full expense reports as CSV files—all backed by SQLite and built-in unit tests.
+Kurz Split-Bill helps friends and groups split restaurant bills, track shared outings, and manage category spending limits without messy spreadsheets. Users can create accounts with hashed passwords and session cookies, log shared bills with automatic restaurant tax and tip calculations, view simplified "who pays whom" transfer instructions, set spending caps with visual progress bars, save recurring restaurant presets, toggle between Light and Dark Mode, view spending analytics, and export full expense reports as CSV files all backed by SQLite and built in unit tests.
 
 ### Features:
 
