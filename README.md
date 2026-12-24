@@ -55,11 +55,11 @@ Kurz Language, SQLite, HTML, CSS, Git, VS Code, Kairos and Hackatime for time tr
 
 Dashboard (Dark Mode):
 
-![Dashboard Dark Mode](lightmode.png)
+![Dashboard Dark Mode](darkmode.png)
 
 Dashboard (Light Mode):
 
-![Dashboard Light Mode](darkmode.png)
+![Dashboard Light Mode](lightmode.png)
 
 Analytics:
 
