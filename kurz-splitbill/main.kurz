@@ -5,8 +5,8 @@ use "views.kurz"
 use "budgets.kurz"
 use "receipts.kurz"
 use "analytics.kurz"
+use "templates.kurz"
 
-# Collect unique group names for filter tabs
 unique_groups(all_items: [Expense]) =
     groups: [text] = []
     for item in all_items:
@@ -14,18 +14,16 @@ unique_groups(all_items: [Expense]) =
             groups.add(item.group_name)
     groups
 
-# Render the login/signup page
 show_auth(request) =
     if current_user(request): return redirect("/")
     err := request.query.get("error", "")
     auth_page(err)
 
-# Render the main dashboard (with optional ?group=... filter)
 show_dashboard(request) =
     account := current_user(request)
     if not account: return redirect("/auth")
 
-    all_items := expenses.all().reverse()
+    all_items := expenses_table().all().reverse()
     groups := unique_groups(all_items)
     active_group := request.query.get("group", "").trim()
     err := request.query.get("error", "")
@@ -37,7 +35,6 @@ show_dashboard(request) =
 
     dashboard_page(account, visible, groups, active_group, err)
 
-# Add a new shared expense
 create_expense(request) =
     account := current_user(request)
     if not account: return redirect("/auth")
@@ -59,38 +56,38 @@ create_expense(request) =
         return redirect("/?error=Please+fill+in+all+expense+fields")
     if amount <= 0:
         return redirect("/?error=Amount+must+be+greater+than+zero")
-    if not parse_members(members):
+    if not people_list:
         return redirect("/?error=Add+at+least+one+person+to+split+with")
 
     stamp := today().date()
-    expenses.add(Expense(group_name, title, bill.grand_total, paid_by, members, false, stamp))
+    expenses_table().add(Expense(group_name, title, bill.grand_total, paid_by, members, false, stamp))
     redirect("/")
 
-# Mark an expense as settled
 settle_expense(request) =
     account := current_user(request)
     if not account: return redirect("/auth")
-    if expenses.has(request.id):
-        item := expenses.get(request.id)
+    exp := expenses_table()
+    if exp.has(request.id):
+        item := exp.get(request.id)
         item.settled = true
-        expenses.save(item)
+        exp.save(item)
     redirect("/")
 
-# Delete an expense
 delete_expense(request) =
     account := current_user(request)
     if not account: return redirect("/auth")
-    if expenses.has(request.id):
-        expenses.remove(request.id)
+    exp := expenses_table()
+    if exp.has(request.id):
+        exp.remove(request.id)
     redirect("/")
 
-# JSON API endpoint returning current net balances
 api_balances(request) =
-    calculate_balances(expenses.all())
+    calculate_balances(expenses_table().all())
 
 save_budget(request) =
     account := current_user(request)
     if not account: return redirect("/auth")
+    budgets := budgets_table()
     g_name := request.form.get("group_name", "").trim()
     raw_lim := request.form.get("limit_amount", "0").trim()
     lim := try: float(raw_lim) catch: 0.0
@@ -109,7 +106,7 @@ save_budget(request) =
 export_csv(request) =
     account := current_user(request)
     if not account: return redirect("/auth")
-    csv_text := expenses_to_csv(expenses.all())
+    csv_text := expenses_to_csv(expenses_table().all())
     Response(200, csv_text, {
         "Content-Type" = "text/csv; charset=utf-8",
         "Content-Disposition" = "attachment; filename=\"splitbill-report.csv\""
@@ -118,8 +115,10 @@ export_csv(request) =
 show_analytics(request) =
     account := current_user(request)
     if not account: return redirect("/auth")
-    analytics_page(account, expenses.all())
+    analytics_page(account, expenses_table().all())
 
+users := users_table()
+budgets := budgets_table()
 users.unique("name")
 users.index("session")
 budgets.index("owner_name")
@@ -137,4 +136,7 @@ serve(8000, {
     "POST /budgets" = save_budget
     "GET /export/csv" = export_csv
     "GET /analytics" = show_analytics
+    "POST /templates" = create_template
+    "POST /templates/:id/use" = apply_template
+    "POST /templates/:id/delete" = delete_template
 })

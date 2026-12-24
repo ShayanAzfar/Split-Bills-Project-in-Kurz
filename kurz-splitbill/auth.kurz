@@ -3,6 +3,7 @@ use "models.kurz"
 
 # Return the logged-in User from the session cookie, or nothing
 current_user(request) =
+    users := users_table()
     token := request.cookies.get("session", "")
     if not token: return nothing
     found := users.where("session = ? limit 1", token)
@@ -10,6 +11,7 @@ current_user(request) =
 
 # Create a new account and set a session cookie
 handle_signup(request) =
+    users := users_table()
     clean_name := request.form.get("name", "").trim()
     raw_pass := request.form.get("password", "")
     if clean_name.length < 2:
@@ -28,6 +30,7 @@ handle_signup(request) =
 
 # Verify credentials and start a new session
 handle_login(request) =
+    users := users_table()
     clean_name := request.form.get("name", "").trim()
     raw_pass := request.form.get("password", "")
     found := users.where("lower(name) = ? limit 1", clean_name.lower())
@@ -45,8 +48,24 @@ handle_login(request) =
 
 # Clear the session token and redirect to login
 handle_logout(request) =
-    account := current_user(request)
-    if account:
-        account.session = ""
-        users.save(account)
+    users := users_table()
+    token := request.cookies.get("session", "")
+    if token:
+        found := users.where("session = ? limit 1", token)
+        if found:
+            account := found[0]
+            account.session = ""
+            users.save(account)
     redirect("/auth").cookie("session", "")
+
+# Read theme preference from cookie ("dark" by default, or "light")
+current_theme(request) =
+    saved := request.cookies.get("theme", "dark")
+    if saved == "light": "light" else: "dark"
+
+# Switch between light and dark mode and redirect back
+toggle_theme(request) =
+    next_mode := if current_theme(request) == "light": "dark" else: "light"
+    back_to := request.form.get("back", "/")
+    safe_url := if back_to.starts_with("/"): back_to else: "/"
+    redirect(safe_url).cookie("theme", next_mode)

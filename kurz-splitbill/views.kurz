@@ -3,8 +3,18 @@ use "models.kurz"
 use "settlements.kurz"
 use "budgets.kurz"
 use "analytics.kurz"
+use "templates.kurz"
 
-layout_shell(title: text, body_html: text) =
+layout_shell(title: text, body_html: text, theme: text = "dark") =
+    is_light := theme == "light"
+    bg_page := if is_light: "#f1f5f9" else: "#0f172a"
+    bg_card := if is_light: "#ffffff" else: "#1e293b"
+    bg_input := if is_light: "#f8fafc" else: "#0f172a"
+    text_main := if is_light: "#0f172a" else: "#f8fafc"
+    text_muted := if is_light: "#475569" else: "#94a3b8"
+    border_col := if is_light: "#cbd5e1" else: "#334155"
+    accent_col := if is_light: "#0284c7" else: "#38bdf8"
+
     page("<!DOCTYPE html>
 <html lang=\"en\">
 <head>
@@ -13,37 +23,37 @@ layout_shell(title: text, body_html: text) =
   <title>{escape_html(title)} - Kurz Split-Bill</title>
   <style>
     * \{ box-sizing: border-box; margin: 0; padding: 0; \}
-    body \{ font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.5; padding: 24px; \}
+    body \{ font-family: system-ui, -apple-system, sans-serif; background: {bg_page}; color: {text_main}; line-height: 1.5; padding: 24px; \}
     .wrap \{ max-width: 960px; margin: 0 auto; \}
-    header \{ display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid #334155; margin-bottom: 24px; \}
-    header h1 \{ font-size: 24px; color: #38bdf8; \}
-    .badge \{ background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: #cbd5e1; \}
+    header \{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid {border_col}; margin-bottom: 24px; \}
+    header h1 \{ font-size: 24px; color: {accent_col}; \}
+    .badge \{ background: {bg_card}; border: 1px solid {border_col}; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: {text_muted}; \}
     .grid \{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 24px; \}
-    .card \{ background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; \}
-    .card h2 \{ font-size: 17px; margin-bottom: 14px; color: #e2e8f0; \}
-    label \{ display: block; font-size: 13px; color: #94a3b8; margin-bottom: 4px; \}
-    input \{ width: 100%; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; \}
+    .card \{ background: {bg_card}; border: 1px solid {border_col}; border-radius: 12px; padding: 20px; \}
+    .card h2 \{ font-size: 17px; margin-bottom: 14px; color: {text_main}; \}
+    label \{ display: block; font-size: 13px; color: {text_muted}; margin-bottom: 4px; \}
+    input \{ width: 100%; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid {border_col}; background: {bg_input}; color: {text_main}; font-size: 14px; \}
     button, .btn \{ display: inline-block; background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; \}
     button:hover, .btn:hover \{ background: #0369a1; \}
     .btn-sm \{ padding: 6px 10px; font-size: 12px; \}
     .btn-green \{ background: #059669; \}
     .btn-red \{ background: #dc2626; \}
-    .btn-ghost \{ background: #334155; \}
-    .alert \{ background: rgba(220, 38, 38, 0.2); border: 1px solid #ef4444; color: #fecaca; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; \}
-    .bal-row \{ display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 14px; \}
-    .pos \{ color: #34d399; font-weight: 700; \}
-    .neg \{ color: #f87171; font-weight: 700; \}
-    .warn \{ color: #fbbf24; font-weight: 700; \}
-    .bar-bg \{ width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 6px 0 12px; \}
-    .bar-fill \{ height: 100%; background: #38bdf8; border-radius: 999px; \}
+    .btn-ghost \{ background: #475569; color: #fff; \}
+    .alert \{ background: rgba(220, 38, 38, 0.16); border: 1px solid #ef4444; color: #ef4444; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; \}
+    .bal-row \{ display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid {border_col}; font-size: 14px; \}
+    .pos \{ color: #10b981; font-weight: 700; \}
+    .neg \{ color: #ef4444; font-weight: 700; \}
+    .warn \{ color: #f59e0b; font-weight: 700; \}
+    .bar-bg \{ width: 100%; height: 8px; background: {bg_input}; border-radius: 999px; overflow: hidden; margin: 6px 0 12px; \}
+    .bar-fill \{ height: 100%; background: {accent_col}; border-radius: 999px; \}
     .bar-fill.over \{ background: #ef4444; \}
     .bar-fill.near \{ background: #f59e0b; \}
     .tabs \{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; \}
-    .tab \{ padding: 6px 12px; border-radius: 999px; background: #1e293b; color: #cbd5e1; text-decoration: none; font-size: 13px; border: 1px solid #334155; \}
+    .tab \{ padding: 6px 12px; border-radius: 999px; background: {bg_card}; color: {text_muted}; text-decoration: none; font-size: 13px; border: 1px solid {border_col}; \}
     .tab.active \{ background: #0284c7; color: #fff; border-color: #0284c7; \}
     table \{ width: 100%; border-collapse: collapse; font-size: 14px; \}
-    th, td \{ text-align: left; padding: 10px 8px; border-bottom: 1px solid #334155; \}
-    th \{ color: #94a3b8; font-weight: 600; \}
+    th, td \{ text-align: left; padding: 10px 8px; border-bottom: 1px solid {border_col}; \}
+    th \{ color: {text_muted}; font-weight: 600; \}
     .settled \{ opacity: 0.55; text-decoration: line-through; \}
   </style>
 </head>
@@ -54,9 +64,19 @@ layout_shell(title: text, body_html: text) =
 </body>
 </html>")
 
-auth_page(error_msg: text) =
+auth_page(error_msg: text, theme: text = "dark") =
     err_box := if error_msg: "<div class=\"alert\">{escape_html(error_msg)}</div>" else: ""
-    body := "<header><h1>Kurz Split-Bill</h1><span class=\"badge\">Built in Kurz</span></header>
+    toggle_label := if theme == "light": "Dark Mode" else: "Light Mode"
+    body := "<header>
+  <h1>Kurz Split-Bill</h1>
+  <div style=\"display:flex;gap:10px;align-items:center;\">
+    <span class=\"badge\">Built in Kurz</span>
+    <form method=\"POST\" action=\"/theme\" style=\"display:inline;\">
+      <input type=\"hidden\" name=\"back\" value=\"/auth\" />
+      <button type=\"submit\" class=\"btn-ghost btn-sm\">{toggle_label}</button>
+    </form>
+  </div>
+</header>
 {err_box}
 <div class=\"grid\">
   <div class=\"card\">
@@ -80,10 +100,11 @@ auth_page(error_msg: text) =
     </form>
   </div>
 </div>"
-    layout_shell("Sign In", body)
+    layout_shell("Sign In", body, theme)
 
-dashboard_page(account: User, items: [Expense], groups: [text], active_group: text, error_msg: text) =
+dashboard_page(account: User, items: [Expense], groups: [text], active_group: text, error_msg: text, theme: text = "dark") =
     err_box := if error_msg: "<div class=\"alert\">{escape_html(error_msg)}</div>" else: ""
+    toggle_label := if theme == "light": "Dark Mode" else: "Light Mode"
     balances := calculate_balances(items)
 
     # Build net balance rows
@@ -104,8 +125,8 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
         pay_html = "<p style=\"color:#94a3b8;font-size:13px;\">Everyone is settled up!</p>"
 
     # Build group budget progress bars
-    all_expenses := expenses.all()
-    user_budgets := budgets.where("owner_name = ?", account.name)
+    all_expenses := expenses_table().all()
+    user_budgets := budgets_table().where("owner_name = ?", account.name)
     budget_html := ""
     for b in user_budgets:
         spent := group_spent(all_expenses, b.group_name)
@@ -122,6 +143,23 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
         </div>"
     if not budget_html:
         budget_html = "<p style=\"color:#94a3b8;font-size:13px;\">No budget caps set yet. Add a limit for Restaurant or Trip above!</p>"
+
+    # Build saved restaurant presets list
+    user_templates := templates_table().where("owner_name = ?", account.name)
+    tpl_html := ""
+    for tpl in user_templates:
+        tpl_html += "<div class=\"bal-row\">
+          <div>
+            <strong>{escape_html(tpl.title)}</strong>
+            <div style=\"font-size:12px;color:#94a3b8;\">{escape_html(tpl.group_name)} &bull; {tpl.default_amount:.0f} (+{tpl.tax_pct:.0f}% tax, +{tpl.tip_pct:.0f}% tip)</div>
+          </div>
+          <div style=\"display:flex;gap:6px;\">
+            <form method=\"POST\" action=\"/templates/{tpl.id}/use\" style=\"display:inline;\"><button class=\"btn btn-sm btn-green\" type=\"submit\">Log Bill</button></form>
+            <form method=\"POST\" action=\"/templates/{tpl.id}/delete\" style=\"display:inline;\"><button class=\"btn btn-sm btn-red\" type=\"submit\">X</button></form>
+          </div>
+        </div>"
+    if not tpl_html:
+        tpl_html = "<p style=\"color:#94a3b8;font-size:13px;\">No presets yet. Save a frequent restaurant bill above!</p>"
 
     # Build group filter tabs
     all_cls := if active_group == "": "tab active" else: "tab"
@@ -155,11 +193,15 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
     default_group := if active_group: escape_html(active_group) else: "Restaurant"
     body := "<header>
   <h1>Kurz Split-Bill</h1>
-  <div style=\"display:flex;gap:10px;align-items:center;\">
+  <div style=\"display:flex;gap:10px;align-items:center;flex-wrap:wrap;\">
     <span class=\"badge\">Signed in as {escape_html(account.name)}</span>
-    <form method=\"POST\" action=\"/logout\"><button type=\"submit\" class=\"btn-ghost btn-sm\">Log Out</button></form>
+    <form method=\"POST\" action=\"/theme\" style=\"display:inline;\">
+      <input type=\"hidden\" name=\"back\" value=\"/\" />
+      <button type=\"submit\" class=\"btn-ghost btn-sm\">{toggle_label}</button>
+    </form>
     <a class=\"btn btn-sm\" href=\"/export/csv\">Export CSV</a>
     <a class=\"btn btn-sm\" href=\"/analytics\">Analytics</a>
+    <form method=\"POST\" action=\"/logout\" style=\"display:inline;\"><button type=\"submit\" class=\"btn-ghost btn-sm\">Log Out</button></form>
   </div>
 </header>
 {err_box}
@@ -177,7 +219,6 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
       <input type=\"number\" step=\"0.1\" min=\"0\" name=\"tax_pct\" value=\"0\" />
       <label>Tip / Service Charge % (optional)</label>
       <input type=\"number\" step=\"0.1\" min=\"0\" name=\"tip_pct\" value=\"0\" />
-
       <label>Paid By</label>
       <input type=\"text\" name=\"paid_by\" value=\"{escape_html(account.name)}\" required />
       <label>Split Between (comma-separated names)</label>
@@ -202,6 +243,26 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
     </form>
     <div style=\"margin-top:14px;\">{budget_html}</div>
   </div>
+  <div class=\"card\">
+    <h2>Quick Bill Presets</h2>
+    <form method=\"POST\" action=\"/templates\">
+      <label>Group / Category</label>
+      <input type=\"text\" name=\"group_name\" value=\"Restaurant\" required />
+      <label>Preset Name</label>
+      <input type=\"text\" name=\"title\" placeholder=\"e.g. Friday Karahi Night\" required />
+      <label>Subtotal Amount</label>
+      <input type=\"number\" step=\"0.01\" min=\"0.01\" name=\"default_amount\" placeholder=\"e.g. 2000\" required />
+      <label>Tax % &amp; Tip %</label>
+      <div style=\"display:flex;gap:8px;\">
+        <input type=\"number\" step=\"0.1\" min=\"0\" name=\"tax_pct\" value=\"15\" placeholder=\"Tax %\" />
+        <input type=\"number\" step=\"0.1\" min=\"0\" name=\"tip_pct\" value=\"5\" placeholder=\"Tip %\" />
+      </div>
+      <label>Members</label>
+      <input type=\"text\" name=\"members\" value=\"{escape_html(account.name)}, Abdullah\" required />
+      <button type=\"submit\">Save Preset</button>
+    </form>
+    <div style=\"margin-top:14px;\">{tpl_html}</div>
+  </div>
 </div>
 <div class=\"card\">
   <h2>Expenses</h2>
@@ -213,9 +274,10 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
     <tbody>{rows_html}</tbody>
   </table>
 </div>"
-    layout_shell("Dashboard", body)
+    layout_shell("Dashboard", body, theme)
 
-analytics_page(account: User, items: [Expense]) =
+analytics_page(account: User, items: [Expense], theme: text = "dark") =
+    toggle_label := if theme == "light": "Dark Mode" else: "Light Mode"
     total := total_all_expenses(items)
     avg := average_bill_amount(items)
     cat_stats := summarize_by_group(items)
@@ -237,6 +299,10 @@ analytics_page(account: User, items: [Expense]) =
   <h1>Spending Analytics</h1>
   <div style=\"display:flex;gap:10px;align-items:center;\">
     <span class=\"badge\">Signed in as {escape_html(account.name)}</span>
+    <form method=\"POST\" action=\"/theme\" style=\"display:inline;\">
+      <input type=\"hidden\" name=\"back\" value=\"/analytics\" />
+      <button type=\"submit\" class=\"btn-ghost btn-sm\">{toggle_label}</button>
+    </form>
     <a class=\"btn btn-sm\" href=\"/\">Back to Dashboard</a>
   </div>
 </header>
@@ -261,4 +327,4 @@ analytics_page(account: User, items: [Expense]) =
     <tbody>{cat_rows}</tbody>
   </table>
 </div>"
-    layout_shell("Analytics", body)
+    layout_shell("Analytics", body, theme)
