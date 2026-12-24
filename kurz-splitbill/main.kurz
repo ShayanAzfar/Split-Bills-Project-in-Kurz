@@ -158,6 +158,14 @@ users.index("session")
 budgets.index("owner_name")
 templates.index("owner_name")
 
+delete_budget(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    b_tbl := budgets_table()
+    if b_tbl.has(request.id):
+        b_tbl.remove(request.id)
+    redirect("/")
+
 serve(8000, {
     "GET /" = show_dashboard
     "GET /auth" = show_auth
@@ -175,4 +183,5 @@ serve(8000, {
     "POST /templates" = create_template
     "POST /templates/:id/use" = apply_template
     "POST /templates/:id/delete" = delete_template
+    "POST /budgets/:id/delete" = delete_budget
 })

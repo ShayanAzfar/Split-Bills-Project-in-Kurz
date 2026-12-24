@@ -195,9 +195,12 @@ dashboard_page(account: User, items: [Expense], groups: [text], active_group: te
         fill_cls := if status == "OVER BUDGET": "bar-fill over" elif status == "NEAR LIMIT": "bar-fill near" else: "bar-fill"
         status_cls := if status == "OVER BUDGET": "neg" elif status == "NEAR LIMIT": "warn" else: "pos"
         budget_html += "<div style=\"margin-bottom:10px;\">
-          <div style=\"display:flex;justify-content:space-between;font-size:13px;\">
+          <div style=\"display:flex;justify-content:space-between;align-items:center;font-size:13px;\">
             <span><strong>{escape_html(b.group_name)}</strong> ({spent:.0f} / {b.limit_amount:.0f})</span>
-            <span class=\"{status_cls}\">{status}</span>
+            <div style=\"display:flex;align-items:center;gap:6px;\">
+              <span class=\"{status_cls}\">{status}</span>
+              <form method=\"POST\" action=\"/budgets/{b.id}/delete\" style=\"display:inline;\"><button class=\"btn btn-sm btn-red\" type=\"submit\">X</button></form>
+            </div>
           </div>
           <div class=\"bar-bg\"><div class=\"{fill_cls}\" style=\"width:{pct}%;\"></div></div>
         </div>"
