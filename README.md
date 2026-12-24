@@ -1,6 +1,6 @@
 # Kurz Split-Bill
 
-Made a full-stack restaurant bill-splitter, group expense tracker, and personal budget manager built entirely in [Kurz](https://github.com)—a compiled, readable programming language created by [@TheAbdullahSaleem](https://github.com).
+Made a full-stack restaurant bill-splitter, group expense tracker, and personal budget manager built entirely in [Kurz](https://github.com/TheAbdullahSaleem/kurz) a compiled, readable programming language created by [Jolly Mewton](https://hackclub.enterprise.slack.com/team/U0BNBETF1D2).
 
 ### Description:
 

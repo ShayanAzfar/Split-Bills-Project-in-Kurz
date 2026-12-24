@@ -55,11 +55,71 @@ layout_shell(title: text, body_html: text, theme: text = "dark") =
     th, td \{ text-align: left; padding: 10px 8px; border-bottom: 1px solid {border_col}; \}
     th \{ color: {text_muted}; font-weight: 600; \}
     .settled \{ opacity: 0.55; text-decoration: line-through; \}
+    @keyframes fadeSlideUp \{
+    from \{ opacity: 0; transform: translateY(14px); \}
+    to \{ opacity: 1; transform: translateY(0); \}
+    \}
+    .card \{
+    animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    \}
+    .grid .card:nth-child(1) \{ animation-delay: 0.04s; \}
+    .grid .card:nth-child(2) \{ animation-delay: 0.10s; \}
+    .grid .card:nth-child(3) \{ animation-delay: 0.16s; \}
+    .grid .card:nth-child(4) \{ animation-delay: 0.22s; \}
+    .card:hover \{
+      transform: translateY(-2px);
+      border-color: {accent_col};
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    \}
+    button, .btn, .tab \{
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    \}
+    button:hover, .btn:hover \{
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    \}
+    button:active, .btn:active \{
+      transform: translateY(0) scale(0.97);
+    \}
+    .bar-fill \{
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    \}
+    tbody tr \{
+      transition: background-color 0.18s ease;
+    \}
+    tbody tr:hover \{
+      background: rgba(56, 189, 248, 0.07);
+    \}
+    footer.app-footer \{
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid {border_col};
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: {text_muted};
+    \}
+    footer.app-footer a \{
+      color: {accent_col};
+      text-decoration: none;
+      font-weight: 600;
+    \}
+    footer.app-footer a:hover \{
+      text-decoration: underline;
+    \}
   </style>
 </head>
 <body>
   <div class=\"wrap\">
     {body_html}
+    <footer class=\"app-footer\">
+      <div><strong>Kurz Split-Bill</strong> &bull; Restaurant &amp; Group Expense Tracker</div>
+      <div>Built with <a href=\"https://github.com/TheAbdullahSaleem/kurz\" target=\"_blank\">Kurz</a> &bull; Crafted by Shayan</div>
+    </footer>
   </div>
 </body>
 </html>")
