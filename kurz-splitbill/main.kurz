@@ -1,0 +1,92 @@
+# Main web server and routes for Kurz Split-Bill
+use "models.kurz"
+use "auth.kurz"
+use "views.kurz"
+
+# Collect unique group names for filter tabs
+unique_groups(all_items: [Expense]) =
+    groups: [text] = []
+    for item in all_items:
+        if item.group_name not in groups:
+            groups.add(item.group_name)
+    groups
+
+# Render the login/signup page
+show_auth(request) =
+    if current_user(request): return redirect("/")
+    err := request.query.get("error", "")
+    auth_page(err)
+
+# Render the main dashboard (with optional ?group=... filter)
+show_dashboard(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+
+    all_items := expenses.all().reverse()
+    groups := unique_groups(all_items)
+    active_group := request.query.get("group", "").trim()
+    err := request.query.get("error", "")
+
+    visible := if active_group:
+        all_items.where(it.group_name == active_group)
+    else:
+        all_items
+
+    dashboard_page(account, visible, groups, active_group, err)
+
+# Add a new shared expense
+create_expense(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+
+    group_name := request.form.get("group_name", "").trim()
+    title := request.form.get("title", "").trim()
+    paid_by := request.form.get("paid_by", "").trim()
+    members := request.form.get("members", "").trim()
+    raw_amount := request.form.get("amount", "0").trim()
+    amount := try: float(raw_amount) catch: 0.0
+
+    if not group_name or not title or not paid_by:
+        return redirect("/?error=Please+fill+in+all+expense+fields")
+    if amount <= 0:
+        return redirect("/?error=Amount+must+be+greater+than+zero")
+    if not parse_members(members):
+        return redirect("/?error=Add+at+least+one+person+to+split+with")
+
+    stamp := today().date()
+    expenses.add(Expense(group_name, title, amount, paid_by, members, false, stamp))
+    redirect("/")
+
+# Mark an expense as settled
+settle_expense(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    if expenses.has(request.id):
+        item := expenses.get(request.id)
+        item.settled = true
+        expenses.save(item)
+    redirect("/")
+
+# Delete an expense
+delete_expense(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    if expenses.has(request.id):
+        expenses.remove(request.id)
+    redirect("/")
+
+# JSON API endpoint returning current net balances
+api_balances(request) =
+    calculate_balances(expenses.all())
+
+serve(8000, {
+    "GET /" = show_dashboard
+    "GET /auth" = show_auth
+    "POST /signup" = handle_signup
+    "POST /login" = handle_login
+    "POST /logout" = handle_logout
+    "POST /expenses" = create_expense
+    "POST /expenses/:id/settle" = settle_expense
+    "POST /expenses/:id/delete" = delete_expense
+    "GET /api/balances" = api_balances
+})
