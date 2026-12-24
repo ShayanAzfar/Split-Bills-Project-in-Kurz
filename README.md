@@ -59,3 +59,4 @@ Dashboard (Dark Mode):
 Dashboard (Light Mode) & Analytics:
 
 ![Dashboard Light Mode](darkmode.png)
+![Analytics](analytics.png)
