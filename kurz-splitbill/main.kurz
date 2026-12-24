@@ -17,7 +17,7 @@ unique_groups(all_items: [Expense]) =
 show_auth(request) =
     if current_user(request): return redirect("/")
     err := request.query.get("error", "")
-    auth_page(err)
+    auth_page(err, current_theme(request))
 
 show_dashboard(request) =
     account := current_user(request)
@@ -33,7 +33,8 @@ show_dashboard(request) =
     else:
         all_items
 
-    dashboard_page(account, visible, groups, active_group, err)
+    dashboard_page(account, visible, groups, active_group, err, current_theme(request))
+
 
 create_expense(request) =
     account := current_user(request)
@@ -115,13 +116,47 @@ export_csv(request) =
 show_analytics(request) =
     account := current_user(request)
     if not account: return redirect("/auth")
-    analytics_page(account, expenses_table().all())
+    analytics_page(account, expenses_table().all(), current_theme(request))
+
+create_template(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    g_name := request.form.get("group_name", "").trim()
+    title := request.form.get("title", "").trim()
+    members := request.form.get("members", "").trim()
+    amt := try: float(request.form.get("default_amount", "0").trim()) catch: 0.0
+    tax := try: float(request.form.get("tax_pct", "0").trim()) catch: 0.0
+    tip := try: float(request.form.get("tip_pct", "0").trim()) catch: 0.0
+    if not g_name or not title or amt <= 0 or not parse_members(members):
+        return redirect("/?error=Fill+all+preset+fields+correctly")
+    templates_table().add(BillTemplate(account.name, g_name, title, amt, tax, tip, members))
+    redirect("/")
+
+apply_template(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    tpls := templates_table()
+    if tpls.has(request.id):
+        tpl := tpls.get(request.id)
+        exp := expense_from_template(tpl, account.name, today().date())
+        expenses_table().add(exp)
+    redirect("/")
+
+delete_template(request) =
+    account := current_user(request)
+    if not account: return redirect("/auth")
+    tpls := templates_table()
+    if tpls.has(request.id):
+        tpls.remove(request.id)
+    redirect("/")
 
 users := users_table()
 budgets := budgets_table()
+templates := templates_table()
 users.unique("name")
 users.index("session")
 budgets.index("owner_name")
+templates.index("owner_name")
 
 serve(8000, {
     "GET /" = show_dashboard
@@ -129,6 +164,7 @@ serve(8000, {
     "POST /signup" = handle_signup
     "POST /login" = handle_login
     "POST /logout" = handle_logout
+    "POST /theme" = toggle_theme
     "POST /expenses" = create_expense
     "POST /expenses/:id/settle" = settle_expense
     "POST /expenses/:id/delete" = delete_expense
